@@ -8,12 +8,14 @@ import { Badge } from "./ui/badge";
 import { Avatar, AvatarImage } from "./ui/avatar";
 import { Contact, Mail, Pen } from "lucide-react";
 import UpdateProfileDialogue from "./UpdateProfileDialogue";
+import { useSelector } from "react-redux";
 
-const skills = ["html", "Css", "javascript", "React"];
+// const skills = ["html", "Css", "javascript", "React"];
 const isResume = true;
 
 const Profile = () => {
     const [open,setOpen]=useState(false)
+    const  {user}=useSelector(store=>store.auth)
   return (
     <div>
       <Navbar />
@@ -24,8 +26,8 @@ const Profile = () => {
               <AvatarImage src="https://i.fbcd.co/products/resized/resized-750-500/logo-set-26-03-78a1ebac05279e80ffef88d7519750a7eb3a0b200bd81594f0bca5c64fa1bf97.jpg" />
             </Avatar>
             <div>
-              <h1 className="font-md text-xl">Full name</h1>
-              <p>Add your bio here</p>
+              <h1 className="font-md text-xl">{user?.fullname}</h1>
+              <p>{user?.profile?.bio}</p>
             </div>
           </div>
           <Button onClick={()=>setOpen(true)} className="text-right" variant="outline">
@@ -35,18 +37,19 @@ const Profile = () => {
         <div className="my-5">
           <div className="flex items-center gap-3 my-2">
             <Mail />
-            <span>gmail@gmail.com</span>
+            <span>{user?.email}</span>
           </div>
           <div className="flex items-center gap-3 my-2">
             <Contact />
-            <span>mobile Number</span>
+            <span>{user?.phoneNumber}</span>
           </div>
         </div>
         <div>
           <h1>Skills</h1>
           <div className="flex items-center gap-1">
-            {skills.length != 0 ? (
-              skills.map((item, index) => <Badge key={index}>item</Badge>)
+            {
+            user?.profile?.skills.length != 0 ? (
+              user?.profile?.skills.map((item, index) => <Badge key={index}>item</Badge>)
             ) : (
               <span>NA</span>
             )}
@@ -54,7 +57,7 @@ const Profile = () => {
         </div>
         <div className="grid w-full max-w-sm gap-1.5 items-center pt-5">
           <Label className="text-md font-bold">Resume</Label>
-          {isResume ? <a target="blank " href="" className="text-blue-500 w-full hover:underline cursor-pointer">Link</a> : <span>NA</span>}
+          {isResume ? <a target="blank " href={user?.profile?.resume} className="text-blue-500 w-full hover:underline cursor-pointer">{user?.profile?.resumeOriginalName}</a> : <span>NA</span>}
         </div>
       </div>
         <div className="max-w-4xl mx-auto bg-white rounded-2xl">
