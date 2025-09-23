@@ -14,7 +14,7 @@ const HeroSection = () => {
           </h1>
           <p className="mt-4 text-lg text-gray-200 max-w-lg mx-auto md:mx-0">
             Explore thousands of job listings, connect with top recruiters, and
-            take the next step in your career with JobDekho.
+            take the next step in your career with JobPortal.
           </p>
 
    
