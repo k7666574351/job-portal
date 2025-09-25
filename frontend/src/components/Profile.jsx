@@ -49,7 +49,8 @@ const Profile = () => {
           <div className="flex items-center gap-1">
             {
             user?.profile?.skills.length != 0 ? (
-              user?.profile?.skills.map((item, index) => <Badge key={index}>item</Badge>)
+              user?.profile?.skills.map((item, index) =>( <Badge key={index}>
+                {item}</Badge>))
             ) : (
               <span>NA</span>
             )}

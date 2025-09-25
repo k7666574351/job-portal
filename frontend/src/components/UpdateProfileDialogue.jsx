@@ -11,8 +11,10 @@ import { Input } from "./ui/input";
 import { Button } from "./ui/button";
 import { Loader2 } from "lucide-react";
 import { useDispatch, useSelector } from "react-redux";
-
+import axios from "axios"; // ✅ make sure axios is imported
 import { toast } from "sonner";
+import { setUser } from "../redux/authSlice"; // ✅ adjust path if needed
+import { USER_API_END_POINT } from "../utils/constant"; // ✅ adjust path if needed
 
 const UpdateProfileDialogue = ({ open, setOpen }) => {
   const [loading, setLoading] = useState(false);
@@ -27,7 +29,7 @@ const UpdateProfileDialogue = ({ open, setOpen }) => {
     file: null,
   });
 
-  const dispatch=useDispatch();
+  const dispatch = useDispatch();
 
   const changeEventHandler = (e) => {
     setInput({ ...input, [e.target.name]: e.target.value });
@@ -40,36 +42,41 @@ const UpdateProfileDialogue = ({ open, setOpen }) => {
 
   const submitHandler = async (e) => {
     e.preventDefault();
-    const formData=new FormData();
-    formData.append("fullname",useInRouterContext.fullname);
-    formData.append("email",useInRouterContext.email);
-    formData.append("phoneNumber",useInRouterContext.phoneNumber);
-    formData.append("bio",useInRouterContext.bio);
-    formData.append("skills",useInRouterContext.skills);
-    if(input.file){
-      formData.append("file",input.file);
+
+    const formData = new FormData();
+    formData.append("fullname", input.fullname);
+    formData.append("email", input.email);
+    formData.append("phoneNumber", input.phoneNumber);
+    formData.append("bio", input.bio);
+    formData.append("skills", input.skills);
+    if (input.file) {
+      formData.append("file", input.file);
     }
+
     try {
       setLoading(true);
-      const res= await axios.post(`{USER_API_END_POINT}/profile/update`,formData,{
-        header:{
-          'Content-Type':'multipart/form-data'
+      const res = await axios.post(
+        `${USER_API_END_POINT}/profile/update`,
+        formData,
+        {
+          headers: {
+            "Content-Type": "multipart/form-data",
+          },
+          withCredentials: true,
+        }
+      );
 
-        },
-        withCredentials:true
-      })
-      if(res.data.success){
+      if (res.data.success) {
         dispatch(setUser(res.data.user));
         toast.success(res.data.message);
       }
     } catch (error) {
-      console.log(error)
-      toast.error(error.response.data.message);
-    }finally{
-      setLoading(false)
+      console.log(error);
+      toast.error(error.response?.data?.message || "Something went wrong");
+    } finally {
+      setLoading(false);
+      setOpen(false);
     }
-    setOpen(false);
-    console.log(input);
   };
 
   return (
@@ -81,9 +88,7 @@ const UpdateProfileDialogue = ({ open, setOpen }) => {
         <form onSubmit={submitHandler}>
           <div className="grid gap-4 py-4">
             <div className="grid grid-cols-4 items-center gap-4">
-              <Label htmlFor="name" className="text-right">
-                Name
-              </Label>
+              <Label htmlFor="name" className="text-right">Name</Label>
               <Input
                 id="name"
                 name="fullname"
@@ -93,70 +98,60 @@ const UpdateProfileDialogue = ({ open, setOpen }) => {
               />
             </div>
             <div className="grid grid-cols-4 items-center gap-4">
-              <Label htmlFor="email" className="text-right">
-                Email
-              </Label>
+              <Label htmlFor="email" className="text-right">Email</Label>
               <Input
                 id="email"
                 name="email"
-                onChange={changeEventHandler}
                 value={input.email}
+                onChange={changeEventHandler}
                 className="col-span-3"
               />
             </div>
             <div className="grid grid-cols-4 items-center gap-4">
-              <Label htmlFor="number" className="text-right">
-                Number
-              </Label>
+              <Label htmlFor="number" className="text-right">Number</Label>
               <Input
                 id="number"
                 name="phoneNumber"
-                onChange={changeEventHandler}
                 value={input.phoneNumber}
+                onChange={changeEventHandler}
                 className="col-span-3"
               />
             </div>
             <div className="grid grid-cols-4 items-center gap-4">
-              <Label htmlFor="bio" className="text-right">
-                Bio
-              </Label>
+              <Label htmlFor="bio" className="text-right">Bio</Label>
               <Input
                 id="bio"
                 name="bio"
-                onChange={changeEventHandler}
                 value={input.bio}
+                onChange={changeEventHandler}
                 className="col-span-3"
               />
             </div>
             <div className="grid grid-cols-4 items-center gap-4">
-              <Label htmlFor="skills" className="text-right">
-                Skills
-              </Label>
+              <Label htmlFor="skills" className="text-right">Skills</Label>
               <Input
                 id="skills"
                 name="skills"
-                onChange={changeEventHandler}
                 value={input.skills}
+                onChange={changeEventHandler}
                 className="col-span-3"
               />
             </div>
             <div className="grid grid-cols-4 items-center gap-4">
-              <Label htmlFor="file" className="text-right">
-                Resume
-              </Label>
+              <Label htmlFor="file" className="text-right">Resume</Label>
               <Input
                 id="file"
                 name="file"
                 type="file"
-                onChange={fileChangedHandler}
                 accept="application/pdf"
+                onChange={fileChangedHandler}
                 className="col-span-3"
               />
             </div>
           </div>
           <DialogFooter>
             {loading ? (
-              <Button className="w-full my-4">
+              <Button className="w-full my-4" disabled>
                 <Loader2 className="mr-2 h-4 w-4 animate-spin" />
                 Please wait
               </Button>

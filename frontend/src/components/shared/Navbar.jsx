@@ -4,6 +4,8 @@ import { Avatar, AvatarImage } from "../ui/avatar";
 import { Button } from "../ui/button";
 import { Link, useNavigate } from "react-router-dom";
 import { useDispatch, useSelector } from "react-redux";
+import axios from "axios";
+import { setUser } from "../../redux/authSlice";
 import { toast } from "sonner";
 import { USER_API_END_POINT } from "../../utils/constant";
 
@@ -37,15 +39,28 @@ const Navbar = () => {
         </div>
         <div className="flex gap-12">
           <ul className="flex font-medium items-center gap-5">
-            <li>
-              <Link to="/">Home</Link>
-            </li>
-            <li>
-              <Link to="/jobs">Jobs</Link>
-            </li>
-            <li>
-              <Link to="/browse">Browse</Link>
-            </li>
+            {user && user.role === "recruiter" ? (
+              <>
+                <li>
+                  <Link to="/admin/companies">Companies</Link>
+                </li>
+                <li>
+                  <Link to="/admin/jobs">Jobs</Link>
+                </li>
+              </>
+            ) : (
+              <>
+                <li>
+                  <Link to="/">Home</Link>
+                </li>
+                <li>
+                  <Link to="/jobs">Jobs</Link>
+                </li>
+                <li>
+                  <Link to="/browse">Browse</Link>
+                </li>
+              </>
+            )}
           </ul>
           {!user ? (
             <div className="flex items-center gap-2">
@@ -78,10 +93,13 @@ const Navbar = () => {
                   </div>
                 </div>
                 <div className="flex mx-8 mt-3 gap-3">
-                  <Button variant="link">
-                    <Link to="/profile">View profile</Link>
-                  </Button>
-                  <Button onclick={logoutHandler} variant="destructive">
+                  {user && user.role === "student" && (
+                    <Button variant="link">
+                      <Link to="/profile">View profile</Link>
+                    </Button>
+                  )}
+
+                  <Button onClick={logoutHandler} variant="destructive">
                     Logout
                   </Button>
                 </div>

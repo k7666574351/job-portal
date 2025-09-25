@@ -121,23 +121,25 @@ const Signup = () => {
                 <Input
                   type="radio"
                   name="role"
+                  id="student"
                   value="student"
                   checked={input.role === "student"}
                   onChange={changeEventHandler}
                   className="cursor-pointer"
                 />
-                <Label htmlFor="option-one">Student</Label>
+                <Label htmlFor="student">Student</Label>
               </div>
               <div className="flex items-center space-x-2">
                 <Input
                   type="radio"
                   name="role"
+                   id="recruiter"
                   value="recruiter"
                   checked={input.role === "recruiter"}
                   onChange={changeEventHandler}
                   className="cursor-pointer"
                 />
-                <Label htmlFor="option-two">Recruiter</Label>
+                <Label htmlFor="recruiter">Recruiter</Label>
               </div>
             </RadioGroup>
             <div className="flex items-center gap-2">
