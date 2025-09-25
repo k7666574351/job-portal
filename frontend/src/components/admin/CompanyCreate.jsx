@@ -7,7 +7,8 @@ import { useNavigate } from "react-router-dom";
 import { COMPANY_API_END_POINT } from "../../utils/constant";
 import { toast } from "sonner";
 import { useDispatch } from "react-redux";
-import { setSingleCompany } from "@/redux/companySlice";
+import { setSingleCompany } from "../../redux/companySlice";
+import axios from "axios";
 
 const CompanyCreate = () => {
     const navigate=useNavigate();
@@ -16,7 +17,7 @@ const CompanyCreate = () => {
     const registerNewCompany=async()=>{
         try {
             const res=await axios.post(`${COMPANY_API_END_POINT}/register`,{companyName},{headers:{
-                'Content-Type':'applications/json'
+                'Content-Type':'application/json'
             },withCredentials:true})
             if(res?.data?.success){
                 dispath(setSingleCompany(res.data.company));
@@ -38,10 +39,10 @@ const CompanyCreate = () => {
         </div>
 
         <Label>Company Name</Label>
-        <Input type="text" className="my-2" placeholder="JobHUNt" onChange={(e)=>setCompanyName(e.target.value)} />
+        <Input type="text" className="my-2" placeholder="Enter Company Name" onChange={(e)=>setCompanyName(e.target.value)} />
         <div className="flex items-center gap-2 my-10">
           <Button variant="outline" onClick={()=>navigate("/admin/companies")}>Cancel</Button>
-          <Button onClick={registerNewCompany}>Continue</Button>
+          <Button className="bg-[#8401ff] hover:bg-[#7300de]" onClick={registerNewCompany}>Continue</Button>
         </div>
       </div>
     </div>

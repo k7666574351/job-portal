@@ -3,11 +3,11 @@ import Navbar from "../shared/Navbar";
 import { ArrowLeft } from "lucide-react";
 import { Label } from "../ui/label";
 import { Input } from "../ui/input";
-import { log } from "console";
-import { COMPANY_API_END_POINT } from "@/utils/constant";
+import { COMPANY_API_END_POINT } from "../../utils/constant";
 import { useNavigate, useParams } from "react-router-dom";
 import { toast } from "sonner";
 import { useSelector } from "react-redux";
+import { Button } from "../ui/button";
 
 const CompanySetup = () => {
   const [input, setInput] = useState({
