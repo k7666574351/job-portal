@@ -1,5 +1,4 @@
-import { setSingleCompany } from '@/redux/companySlice';
-import { setAllJobs } from '../redux/jobSlice';
+import { setSingleCompany } from '../redux/companySlice';
 import { COMPANY_API_END_POINT } from '../utils/constant.js'
 import React, { useEffect } from 'react'
 import { useDispatch } from 'react-redux'
