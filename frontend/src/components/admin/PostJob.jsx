@@ -26,8 +26,8 @@ const PostJob = () => {
     requirements: "",
     salary: "",
     location: "",
-    jobType: "",
-    experience: "",
+    jobtype: "",
+    experienceLevel: "",
     position: 0,
     companyId: "",
   });
@@ -47,7 +47,8 @@ const PostJob = () => {
             setLoading(true)
             const res=await axios.post(`${JOB_API_END_POINT}/post`,input,{
                 headers:{
-                    'Content-Type':'application/json'
+                    'Content-Type':'application/json',
+                    
                 },
                 withCredentials:true
             });
@@ -56,6 +57,7 @@ const PostJob = () => {
                 navigate("/admin/jobs")
             }
         } catch (error) {
+            console.log(error)
             toast.error(error.response.data.message);
         }finally{
             setLoading(false)
@@ -122,8 +124,8 @@ const PostJob = () => {
               <Label>Job Type</Label>
               <Input
                 type="text"
-                name="jobType"
-                value={input.jobType}
+                name="jobtype"
+                value={input.jobtype}
                 onChange={changeEventHandler}
                 className="focus-visible:ring-offset-0 focus-visible:ring-0 my-1"
               />
@@ -132,8 +134,8 @@ const PostJob = () => {
               <Label>Experience Level</Label>
               <Input
                 type="text"
-                name="experience"
-                value={input.experience}
+                name="experienceLevel"
+                value={input.experienceLevel}
                 onChange={changeEventHandler}
                 className="focus-visible:ring-offset-0 focus-visible:ring-0 my-1"
               />
@@ -158,7 +160,7 @@ const PostJob = () => {
                 <SelectGroup>
                   {companies.map((company) => {
                     return (
-                      <SelectItem value={company?.name?.toLowerCase()}>{company.name}</SelectItem>
+                      <SelectItem key={company._id} value={company?.name?.toLowerCase()}>{company.name}</SelectItem>
                     );
                   })}
                 </SelectGroup>

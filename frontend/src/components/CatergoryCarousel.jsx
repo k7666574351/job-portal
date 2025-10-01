@@ -7,6 +7,9 @@ import {
   CarouselPrevious,
 } from "./ui/carousel";
 import { Button } from "./ui/button";
+import { useNavigate } from "react-router-dom";
+import { useDispatch } from "react-redux";
+import { setSearchedQuery } from "../redux/jobSlice";
 
 const categories = [
   "Frontend Developer",
@@ -17,6 +20,14 @@ const categories = [
 ];
 
 const CategoryCarousel = () => {
+  const navigate = useNavigate();
+  const dispatch = useDispatch();
+
+  const searchJobHandler = (query) => {
+    dispatch(setSearchedQuery(query));
+    navigate("/browse");
+  };
+
   return (
     <div className="w-full my-20">
       <Carousel className="w-full max-w-3xl mx-auto">
@@ -27,6 +38,7 @@ const CategoryCarousel = () => {
               className="md:basis-1/2 lg:basis-1/3 px-6"
             >
               <Button
+                onClick={() => searchJobHandler(cat)}
                 className="w-full  
                             font-medium rounded-lg
                             duration-300 bg-[#8401ff] px-6 py-4 hover:bg-purple-800 transition text-white flex items-center justify-center"

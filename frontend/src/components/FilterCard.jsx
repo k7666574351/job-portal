@@ -1,6 +1,8 @@
-import React from "react";
+import React, { useEffect, useState } from "react";
 import { RadioGroup, RadioGroupItem } from "./ui/radio-group";
 import { Label } from "./ui/label";
+import { setSearchedQuery } from "@/redux/jobSlice";
+import { useDispatch } from "react-redux";
 
 const filterData = [
   {
@@ -23,12 +25,20 @@ const filterData = [
 ];
 
 const FilterCard = () => {
+  const [selectedvalue, setSelectedValue] = useState("");
+  const dispatch=useDispatch()
+  const changeHandler = (value) => {
+    setSelectedValue(value);
+  };
+  useEffect(() => {
+    dispatch(setSearchedQuery(selectedvalue));
+  }, [selectedvalue]);
   return (
     <div className="bg-white shadow-md rounded-xl p-6 w-full max-w-sm border border-gray-200">
       <h1 className="text-xl font-semibold text-gray-800">Filter Jobs</h1>
       <hr className="my-4 border-gray-300" />
 
-      <RadioGroup>
+      <RadioGroup value={selectedvalue} onValueChange={changeHandler}>
         {filterData.map((data, index) => (
           <div key={index} className="mb-6">
             <h2 className="font-bold text-lg text-gray-700 mb-3">

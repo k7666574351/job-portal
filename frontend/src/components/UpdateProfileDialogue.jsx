@@ -81,7 +81,8 @@ const UpdateProfileDialogue = ({ open, setOpen }) => {
 
   return (
     <Dialog open={open} onOpenChange={setOpen}>
-      <DialogContent className="sm:max-w-[500px] fixed left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2">
+      <DialogContent className="sm:max-w-[500px]">
+        <div className="w-full">
         <DialogHeader>
           <DialogTitle>Update Profile</DialogTitle>
         </DialogHeader>
@@ -165,6 +166,7 @@ const UpdateProfileDialogue = ({ open, setOpen }) => {
             )}
           </DialogFooter>
         </form>
+        </div>
       </DialogContent>
     </Dialog>
   );

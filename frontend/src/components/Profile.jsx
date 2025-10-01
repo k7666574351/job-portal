@@ -9,11 +9,13 @@ import { Avatar, AvatarImage } from "./ui/avatar";
 import { Contact, Mail, Pen } from "lucide-react";
 import UpdateProfileDialogue from "./UpdateProfileDialogue";
 import { useSelector } from "react-redux";
+import useGetApppliedJobs from "../hooks/useGetAppliedJobs";
 
 // const skills = ["html", "Css", "javascript", "React"];
 const isResume = true;
 
 const Profile = () => {
+  useGetApppliedJobs();
     const [open,setOpen]=useState(false)
     const  {user}=useSelector(store=>store.auth)
   return (
