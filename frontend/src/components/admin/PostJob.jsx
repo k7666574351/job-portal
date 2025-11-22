@@ -3,7 +3,7 @@ import Navbar from "../shared/Navbar";
 import { Label } from "../ui/label";
 import { Input } from "../ui/input";
 import { Button } from "../ui/button";
-import { useSelector } from "react-redux";
+import { useSelector, useDispatch } from "react-redux";
 import {
   Select,
   SelectContent,
@@ -16,8 +16,7 @@ import { JOB_API_END_POINT } from "../../utils/constant";
 import { toast } from "sonner";
 import { useNavigate } from "react-router-dom";
 import axios from "axios";
-
-const companyArray = [];
+import { addAdminJob } from "../../redux/jobSlice";   // ✅ import reducer
 
 const PostJob = () => {
   const [input, setInput] = useState({
@@ -31,44 +30,59 @@ const PostJob = () => {
     position: 0,
     companyId: "",
   });
-  const [loading,setLoading]=useState();
-  const navigate=useNavigate()
+  const [loading, setLoading] = useState();
+  const navigate = useNavigate();
+  const dispatch = useDispatch();
   const { companies } = useSelector((store) => store.company);
+
   const changeEventHandler = (e) => {
     setInput({ ...input, [e.target.name]: e.target.value });
   };
-  const selectChangeHandler=(value)=>{
-    const selectedCompany=companies.find((company)=>company.name.toLowerCase()===value)
-    setInput({...input,companyId:selectedCompany._id})
-  }
-  const submitHandler= async (e)=>{
+
+  const selectChangeHandler = (value) => {
+    const selectedCompany = companies.find(
+      (company) => company.name.toLowerCase() === value
+    );
+    setInput({ ...input, companyId: selectedCompany._id });
+  };
+
+  const submitHandler = async (e) => {
     e.preventDefault();
-        try {
-            setLoading(true)
-            const res=await axios.post(`${JOB_API_END_POINT}/post`,input,{
-                headers:{
-                    'Content-Type':'application/json',
-                    
-                },
-                withCredentials:true
-            });
-            if(res.data.success){
-                toast.success(res.data.message)
-                navigate("/admin/jobs")
-            }
-        } catch (error) {
-            console.log(error)
-            toast.error(error.response.data.message);
-        }finally{
-            setLoading(false)
+    try {
+      setLoading(true);
+      const res = await axios.post(`${JOB_API_END_POINT}/post`, input, {
+        headers: {
+          "Content-Type": "application/json",
+        },
+        withCredentials: true,
+      });
+
+      if (res.data.success) {
+        toast.success(res.data.message);
+
+        // ✅ immediately update Redux state with new job
+        if (res.data.job) {
+          dispatch(addAdminJob(res.data.job));
         }
-  }
+
+        navigate("/admin/jobs");
+      }
+    } catch (error) {
+      console.log(error);
+      toast.error(error.response?.data?.message || "Something went wrong");
+    } finally {
+      setLoading(false);
+    }
+  };
 
   return (
     <div>
       <Navbar />
       <div className="flex items-center justify-center w-screen my-5">
-        <form onSubmit={submitHandler} className="p-8 max-w-4xl border border-gray-200 shadow-lg rounded-md">
+        <form
+          onSubmit={submitHandler}
+          className="p-8 max-w-4xl border border-gray-200 shadow-lg rounded-md"
+        >
           <div className="grid grid-cols-2 gap-2">
             <div>
               <Label>Title</Label>
@@ -160,7 +174,12 @@ const PostJob = () => {
                 <SelectGroup>
                   {companies.map((company) => {
                     return (
-                      <SelectItem key={company._id} value={company?.name?.toLowerCase()}>{company.name}</SelectItem>
+                      <SelectItem
+                        key={company._id}
+                        value={company?.name?.toLowerCase()}
+                      >
+                        {company.name}
+                      </SelectItem>
                     );
                   })}
                 </SelectGroup>

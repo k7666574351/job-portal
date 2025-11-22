@@ -6,7 +6,7 @@ import { Badge } from "./ui/badge";
 import { BookmarkIcon } from "lucide-react";
 import { useNavigate } from "react-router-dom";
 
-const Job = (job) => {
+const Job = ({job}) => {
   const navigate=useNavigate();
   // const jobId="dfssasdsad";
 const daysAgoFunction=(mongodbTime)=>{

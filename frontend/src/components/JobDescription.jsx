@@ -9,28 +9,12 @@ import { useDispatch, useSelector } from "react-redux";
 import { toast } from "sonner";
 
 const JobDescription = () => {
-  const isInitaillyApplied = singleJob?.applications?.some(application=>application.applicant===user?._id) || false;
-  const params = useParams();
-  const jobId = params.id;
-  const {singleJob}=useSelector(store=>store.job);
-  const dispatch=useDispatch();
-  const user=useSelector(store=>store.auth)
-  const [isApplied,setIsApplied]=useState(isInitaillyApplied);
+  const { id: jobId } = useParams();
+  const { singleJob } = useSelector((store) => store.job);
+  const { user } = useSelector((store) => store.auth);
+  const dispatch = useDispatch();
 
-  const applyJobHandler=async()=>{
-    try {
-      const res=await axios.get(`${APPLICATION_API_END_POINT}/apply/${jobId}`,{withCredentials:true});
-      if(res.data.success){
-        setIsApplied(true)
-        const updatedSingleJob={...singleJob,applications:[...singleJob.applications,{applicant:user?._id}]}
-        dispatch(setSingleJob(updatedSingleJob));
-        toast.success(res.data.message)
-      }
-    } catch (error) {
-        console.log(error);
-        toast.error(error.response.data.message)
-    }
-  }
+  const [isApplied, setIsApplied] = useState(false);
 
   useEffect(() => {
     const fetchSingleJob = async () => {
@@ -40,14 +24,44 @@ const JobDescription = () => {
         });
         if (res.data.success) {
           dispatch(setSingleJob(res.data.job));
-          setIsApplied(res.data.job.applications.some(application=>application.applicant===user?._id))
+          setIsApplied(
+            res.data.job.applications?.some(
+              (application) =>
+                application.applicant?._id?.toString() ===
+                user?._id?.toString()
+            ) || false
+          );
         }
       } catch (error) {
         console.log(error);
       }
     };
     fetchSingleJob();
-  }, [jobId,dispatch,user?._id]);
+  }, [jobId, dispatch, user?._id]);
+
+  const applyJobHandler = async () => {
+    try {
+      const res = await axios.get(
+        `${APPLICATION_API_END_POINT}/apply/${jobId}`,
+        { withCredentials: true }
+      );
+      if (res.data.success) {
+        setIsApplied(true);
+        const updatedSingleJob = {
+          ...singleJob,
+          applications: [
+            ...(singleJob.applications || []),
+            { applicant: { _id: user?._id } },
+          ],
+        };
+        dispatch(setSingleJob(updatedSingleJob));
+        toast.success(res.data.message);
+      }
+    } catch (error) {
+      console.log(error);
+      toast.error(error.response?.data?.message || "Something went wrong");
+    }
+  };
 
   return (
     <div className="max-w-7xl mx-auto my-10">
@@ -55,19 +69,19 @@ const JobDescription = () => {
         <div>
           <h1 className="font-bold text-xl">{singleJob?.title}</h1>
           <div className="flex items-center gap-2 mt-4">
-            <Badge className={"text-blue-700 font-bold"} variant="ghost">
-              {singleJob?.position}Positions
+            <Badge className="text-blue-700 font-bold" variant="ghost">
+              {singleJob?.position} Positions
             </Badge>
-            <Badge className={"text-[#8401ff] font-bold"} variant="ghost">
-              {singleJob?.jobType}
+            <Badge className="text-[#8401ff] font-bold" variant="ghost">
+              {singleJob?.jobtype}
             </Badge>
-            <Badge className={"text-purple-600 font-bold"} variant="ghost">
-              {singleJob?.salary}LPA
+            <Badge className="text-purple-600 font-bold" variant="ghost">
+              {singleJob?.salary} LPA
             </Badge>
           </div>
         </div>
-        <Button 
-        onclick={isApplied?null:applyJobHandler}
+        <Button
+          onClick={!isApplied ? applyJobHandler : undefined}
           disabled={isApplied}
           className={`rounded-lg ${
             isApplied
@@ -78,6 +92,7 @@ const JobDescription = () => {
           {isApplied ? "Already Applied" : "Apply Now"}
         </Button>
       </div>
+
       <h1 className="border-b-2 border-b-gray-300 font-md my-4 py-4">
         Job Description
       </h1>
@@ -90,7 +105,9 @@ const JobDescription = () => {
         </h1>
         <h1 className="font-bold my-1 ">
           Location:
-          <span className="pl-4 font-normal text-gray-800">{singleJob?.location}</span>
+          <span className="pl-4 font-normal text-gray-800">
+            {singleJob?.location}
+          </span>
         </h1>
         <h1 className="font-bold my-1 ">
           Description:
@@ -100,19 +117,27 @@ const JobDescription = () => {
         </h1>
         <h1 className="font-bold my-1 ">
           Experience:
-          <span className="pl-4 font-normal text-gray-800">{singleJob?.experience}</span>
+          <span className="pl-4 font-normal text-gray-800">
+            {singleJob?.experienceLevel}
+          </span>
         </h1>
         <h1 className="font-bold my-1 ">
           Salary:
-          <span className="pl-4 font-normal text-gray-800">{singleJob?.salary}LPA</span>
+          <span className="pl-4 font-normal text-gray-800">
+            {singleJob?.salary} LPA
+          </span>
         </h1>
         <h1 className="font-bold my-1 ">
           Total Applicants:
-          <span className="pl-4 font-normal text-gray-800">{singleJob?.application?.length}</span>
+          <span className="pl-4 font-normal text-gray-800">
+            {singleJob?.applications?.length}
+          </span>
         </h1>
         <h1 className="font-bold my-1 ">
           Posted Date:
-          <span className="pl-4 font-normal text-gray-800">{singleJob?.createdAt.split("T")[0]}</span>
+          <span className="pl-4 font-normal text-gray-800">
+            {singleJob?.createdAt?.split("T")[0]}
+          </span>
         </h1>
       </div>
     </div>

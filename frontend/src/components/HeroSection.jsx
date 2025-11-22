@@ -2,7 +2,7 @@ import React, { useState } from "react";
 import heroImg from "../assets/hero.png";
 import { Search } from "lucide-react";
 import { useDispatch } from "react-redux";
-import { setSearchedQuery } from "@/redux/jobSlice";
+import { setSearchedQuery } from "../redux/jobSlice";
 import { useNavigate } from "react-router-dom";
 
 const HeroSection = () => {

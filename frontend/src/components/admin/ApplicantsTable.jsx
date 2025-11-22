@@ -14,9 +14,11 @@ import { useSelector } from "react-redux";
 import axios from "axios";
 import { APPLICATION_API_END_POINT } from "../../utils/constant";
 import { toast } from "sonner";
+import { useParams } from "react-router-dom";
 
 const shortlistingStatus = ["Accepted", "Rejected"];
 const ApplicantsTable = () => {
+  const { jobId } = useParams();
   const { applicants } = useSelector((store) => store.application);
     const statusHandler=async(status,id)=>{
         try {

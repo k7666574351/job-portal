@@ -16,7 +16,7 @@ import { useNavigate } from "react-router-dom";
 const AdminJobsTable = () => {
   const navigate = useNavigate();
 
-  const { allAdminJobs ,searchJobByText} = useSelector((store) => store.job);
+  const { allAdminJobs, searchJobByText } = useSelector((store) => store.job);
 
   const [filterJobs, setFilterJobs] = useState(allAdminJobs || []);
 
@@ -24,9 +24,12 @@ const AdminJobsTable = () => {
     const filteredJobs = (allAdminJobs || []).filter((job) => {
       if (!searchJobByText) return true;
 
-      return job?.title
-        ?.toLowerCase()
-        .includes(searchJobByText.toLowerCase()) || job?.company?.name.toLowerCase().includes(searchJobByText.toLowerCase());
+      return (
+        job?.title?.toLowerCase().includes(searchJobByText.toLowerCase()) ||
+        job?.company?.name
+          ?.toLowerCase()
+          .includes(searchJobByText.toLowerCase())
+      );
     });
 
     setFilterJobs(filteredJobs);
@@ -56,15 +59,30 @@ const AdminJobsTable = () => {
                     <MoreHorizontal />
                   </PopoverTrigger>
                   <PopoverContent className="w-32">
+                    {/* ✅ Edit Company */}
                     <div
-                      onClick={() => navigate(`/admin/companies/${job._id}`)}
+                      onClick={() => {
+                        console.log("Navigating to company edit:", job._id);
+                        navigate(`/admin/companies/${job._id}`);
+                      }}
                       className="flex items-center gap-2 w-fit cursor-pointer"
                     >
                       <Edit2 className="w-4" />
                       <span>Edit</span>
                     </div>
-                    <div onClick={()=>navigate(`/admin/jobs${job._id}/applicants`)} className="flex items-center w-fit gap-2 cursor-pointer mt-2">
-                      <Eye className="w-4"/>
+
+                    {/* ✅ View Applicants */}
+                    <div
+                      onClick={() => {
+                        console.log(
+                          "Navigating to:",
+                          `/admin/jobs/${job._id}/applicants`
+                        );
+                        navigate(`/admin/jobs/${job._id}/applicants`);
+                      }}
+                      className="flex items-center w-fit gap-2 cursor-pointer mt-2"
+                    >
+                      <Eye className="w-4" />
                       <span>Applicants</span>
                     </div>
                   </PopoverContent>

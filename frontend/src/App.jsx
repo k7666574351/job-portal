@@ -63,7 +63,7 @@ const appRouter=createBrowserRouter([
     element:<ProtectedRoute><PostJob /></ProtectedRoute>
   },
   {
-    path:'/admin/jobs/:id/applicants',
+    path:'/admin/jobs/:jobId/applicants',
     element:<ProtectedRoute><Applicants /></ProtectedRoute>
   }
 ])

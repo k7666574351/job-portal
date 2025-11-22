@@ -1,114 +1,155 @@
-import {Job} from "../models/job.model.js"
+import { Job } from "../models/job.model.js";
 
-export const postJob=async(req,res)=>{
-    try {
-        const {title,description,requirements,salary,location,jobtype,experienceLevel,position,companyId}=req.body;
-        const userId=req.id;
-        if(!title || !description ||!requirements ||!salary ||!location ||!jobtype||!experienceLevel||!position||!companyId){
-            return res.status(400).json({
-                message:"Something is missing",
-                success:false
-            })
-        }
-        const job=await Job.create({
-            title,
-            description,
-            requirements:requirements.split(","),
-            salary:Number(salary),
-            location,
-            jobtype,
-            experienceLevel,
-            position,
-            company:companyId,
-            created_by:userId
+// POST: Create Job
+export const postJob = async (req, res) => {
+  try {
+    const {
+      title,
+      description,
+      requirements,
+      salary,
+      location,
+      jobtype,
+      experienceLevel,
+      position,
+      companyId,
+    } = req.body;
 
-        })
-        return res.status(201).json({
-            message:"New job crerated successfully",
-            job,
-            success:true
-        })
-    } catch (error) {
-        console.log(error);
+    const userId = req.id;
+
+    // Validation
+    if (
+      !title ||
+      !description ||
+      !requirements ||
+      !salary ||
+      !location ||
+      !jobtype ||
+      !experienceLevel ||
+      !position ||
+      !companyId
+    ) {
+      return res.status(400).json({
+        message: "Something is missing",
+        success: false,
+      });
     }
-}
 
-export const getAllJobs = async (req, res) => {
-    try {
-        const keyword = req.query.keyword || "";
-        
-        const query = {
-            $or: [
-                { title: { $regex: keyword, $options: "i" } },
-                { description: { $regex: keyword, $options: "i" } },
-            ]
-        };
-
-        const jobs = await Job.find(query).populate({
-            path:"company"
-        }).sort({createdAt:-1});
-
-        if (jobs.length === 0) {
-    return res.status(200).json({
-        jobs: [],
-        success: true,
-        message: "No jobs found"
+    // Create job
+    const job = await Job.create({
+      title,
+      description,
+      requirements: requirements.split(","), // store as array
+      salary: Number(salary),
+      location,
+      jobtype,
+      experienceLevel,
+      position,
+      company: companyId,
+      created_by: userId,
     });
-}
 
-        return res.status(200).json({
-            jobs,
-            success: true
-        });
-    } catch (error) {
-        console.error(error);
-        return res.status(500).json({
-            message: "Internal Server Error",
-            success: false
-        });
-    }
+    return res.status(201).json({
+      message: "New job created successfully",
+      job, // ✅ returning job so frontend can add it to Redux
+      success: true,
+    });
+  } catch (error) {
+    console.error(error);
+    return res.status(500).json({
+      message: "Internal Server Error",
+      success: false,
+    });
+  }
 };
 
+// GET: All Jobs (searchable)
+export const getAllJobs = async (req, res) => {
+  try {
+    const keyword = req.query.keyword || "";
 
-export const getJobById=async (req,res)=>{
-    try {
-        const jobId=req.params.id;
-        const job=await Job.findById(jobId).populate({
-            path:"applications"
-        });
-        if(!job){
-            return res.status(404).json({
-                message:"Jobs not found",
-                success:false
-            })
-        }
-        return res.status(200).json({
-            job,
-            success:true
-        })
-    } catch (error) {
-        console.log(error)
-    }
-}
+    const query = {
+      $or: [
+        { title: { $regex: keyword, $options: "i" } },
+        { description: { $regex: keyword, $options: "i" } },
+      ],
+    };
 
-export const getAdminJobs=async (req,res)=>{
-    try {
-        const adminId=req.id;
-        const jobs=await Job.find({created_by:adminId}).populate({
-            path:'company',
-            createdAt:-1
-        });
-        if(!jobs){
-            return res.status(404).json({
-                message:"Jobs not found",
-                success:false
-            })
-        }
-        return res.status(200).json({
-            jobs,
-            success:true
-        })
-    } catch (error) {
-        console.log(error);
+    const jobs = await Job.find(query)
+      .populate("company")
+      .sort({ createdAt: -1 });
+
+    if (jobs.length === 0) {
+      return res.status(200).json({
+        jobs: [],
+        success: true,
+        message: "No jobs found",
+      });
     }
-}
+
+    return res.status(200).json({
+      jobs,
+      success: true,
+    });
+  } catch (error) {
+    console.error(error);
+    return res.status(500).json({
+      message: "Internal Server Error",
+      success: false,
+    });
+  }
+};
+
+// GET: Job by ID
+export const getJobById = async (req, res) => {
+  try {
+    const jobId = req.params.id;
+    const job = await Job.findById(jobId).populate("applications");
+
+    if (!job) {
+      return res.status(404).json({
+        message: "Job not found",
+        success: false,
+      });
+    }
+
+    return res.status(200).json({
+      job,
+      success: true,
+    });
+  } catch (error) {
+    console.error(error);
+    return res.status(500).json({
+      message: "Internal Server Error",
+      success: false,
+    });
+  }
+};
+
+// GET: All Jobs created by Admin
+export const getAdminJobs = async (req, res) => {
+  try {
+    const adminId = req.id;
+    const jobs = await Job.find({ created_by: adminId })
+      .populate("company")
+      .sort({ createdAt: -1 });
+
+    if (!jobs || jobs.length === 0) {
+      return res.status(404).json({
+        message: "Jobs not found",
+        success: false,
+      });
+    }
+
+    return res.status(200).json({
+      jobs,
+      success: true,
+    });
+  } catch (error) {
+    console.error(error);
+    return res.status(500).json({
+      message: "Internal Server Error",
+      success: false,
+    });
+  }
+};
